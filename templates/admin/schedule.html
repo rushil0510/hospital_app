@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Schedule{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin.doctors') }}">&larr; Back to doctors</a>
+<h2 class="mt-2">Schedule: {{ doctor.full_name }}</h2>
+<div class="card shadow-sm my-3"><div class="card-body">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      {% for day in days %}
+        <label class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" name="days" value="{{ loop.index0 }}">
+          <span class="form-check-label">{{ day }}</span>
+        </label>
+      {% endfor %}
+    </div>
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3"><label class="form-label">Start time</label><input type="time" class="form-control" name="start_time" required></div>
+      <div class="col-md-3"><label class="form-label">End time</label><input type="time" class="form-control" name="end_time" required></div>
+      <div class="col-md-3"><label class="form-label">Slot length</label>
+        <select class="form-select" name="slot_minutes">
+          {% for m in [10, 15, 20, 30, 45, 60] %}
+            <option value="{{ m }}" {% if m == 30 %}selected{% endif %}>{{ m }} minutes</option>
+          {% endfor %}
+        </select></div>
+      <div class="col-md-3"><button class="btn btn-primary w-100">Add hours</button></div>
+    </div>
+  </form>
+</div></div>
+<div class="table-responsive">
+<table class="table bg-white align-middle">
+  <thead><tr><th>Day</th><th>From</th><th>To</th><th>Slot</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ days[r.day_of_week] }}</td><td>{{ r.start }}</td><td>{{ r.end }}</td><td>{{ r.slot_minutes }} min</td>
+      <td>
+        <form method="post" action="{{ url_for('admin.delete_schedule', doctor_id=doctor.doctor_id, schedule_id=r.schedule_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger">Remove</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-center text-muted">No working hours yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

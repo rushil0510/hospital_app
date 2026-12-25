@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard{% endblock %}
+{% block content %}
+<h2>Doctor Dashboard</h2>
+<p>Welcome, <strong>{{ g.user.full_name }}</strong></p>
+<p class="text-muted small">Working hours:
+  {% for h in hours %}{{ days[h.day_of_week] }} {{ h.start }}-{{ h.end }}{% if not loop.last %}, {% endif %}{% else %}not set{% endfor %}</p>
+{% for heading, rows in sections %}
+<h5 class="mt-4">{{ heading }} ({{ rows|length }})</h5>
+<div class="table-responsive">
+<table class="table bg-white align-middle">
+  <thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for a in rows %}
+    <tr>
+      <td>{{ a.appointment_date.strftime('%d-%m-%Y') }}</td><td>{{ a.time }}</td>
+      <td>{{ a.patient_name }}</td><td>{{ a.reason or '-' }}</td><td>{{ a.status }}</td>
+      <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('doctor.detail', appointment_id=a.appointment_id) }}">Open</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-center text-muted">No appointments.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endfor %}
+{% endblock %}

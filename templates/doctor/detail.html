@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Appointment{% endblock %}
+{% block content %}
+<a href="{{ url_for('doctor.appointments') }}">&larr; Back</a>
+<div class="card shadow-sm my-3"><div class="card-body">
+  <h4>{{ a.patient_name }}</h4>
+  <p class="mb-1">{{ a.gender }} · Born {{ a.date_of_birth.strftime('%d-%m-%Y') if a.date_of_birth.strftime is defined else a.date_of_birth }}</p>
+  <p class="mb-1">Mobile: {{ a.mobile }} · Email: {{ a.email }}</p>
+  <p class="mb-1">Address: {{ a.address }}</p>
+  <hr>
+  <p class="mb-1">{{ a.appointment_code }} · {{ a.appointment_date.strftime('%d-%m-%Y') }} at {{ a.time }}</p>
+  <p class="mb-2">Reason: {{ a.reason or '-' }} · Status: <strong>{{ a.status }}</strong></p>
+  {% if a.status == 'Confirmed' %}
+  <div class="d-flex flex-wrap gap-2">
+    {% for value, label, style, show in [("Completed", "Mark completed", "success", started), ("No-Show", "Patient did not come", "warning", started), ("Cancelled", "Cancel appointment", "danger", not_past)] %}
+      {% if show %}
+      <form method="post" action="{{ url_for('doctor.status', appointment_id=a.appointment_id) }}" onsubmit="return confirm('Are you sure?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="status" value="{{ value }}">
+        <button class="btn btn-sm btn-outline-{{ style }}">{{ label }}</button>
+      </form>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+</div></div>
+
+{% if started and a.status in ['Confirmed', 'Completed'] %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h5>Visit notes</h5>
+  <form method="post" action="{{ url_for('doctor.notes', appointment_id=a.appointment_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="form-label">Diagnosis (patient can see)</label>
+    <input class="form-control mb-2" name="diagnosis" maxlength="255" value="{{ a.diagnosis or '' }}">
+    <label class="form-label">Consultation notes (doctor only)</label>
+    <textarea class="form-control mb-2" name="notes" maxlength="5000" required>{{ a.notes or '' }}</textarea>
+    <label class="form-label">Prescription (patient can see)</label>
+    <textarea class="form-control mb-2" name="prescription" maxlength="5000">{{ a.prescription or '' }}</textarea>
+    <label class="form-label">Follow-up date</label>
+    <input type="date" class="form-control mb-3" name="follow_up_date" value="{{ a.follow_up_date or '' }}">
+    <button class="btn btn-primary">Save notes</button>
+  </form>
+</div></div>
+{% elif not started %}
+<div class="alert alert-info">Visit notes can be added on the appointment date.</div>
+{% endif %}
+
+<h5>Earlier visits of this patient with you</h5>
+<ul class="list-group">
+  {% for h in history %}
+    <li class="list-group-item">{{ h.appointment_date.strftime('%d-%m-%Y') }} {{ h.time }} · {{ h.status }}{% if h.notes %}<div class="small">{{ h.diagnosis }} - {{ h.notes }}</div>{% endif %}</li>
+  {% else %}
+    <li class="list-group-item text-muted">No other visits.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

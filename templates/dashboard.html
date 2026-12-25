@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h2>{{ title }}</h2>
+<p>Welcome, <strong>{{ g.user.full_name }}</strong> ({{ g.user.email }})</p>
+{% if g.user.role == 'patient' %}
+  <a class="btn btn-primary mb-3" href="{{ url_for('patient.doctors') }}">Find doctors</a>
+  <a class="btn btn-outline-primary mb-3" href="{{ url_for('patient.profile') }}">My profile</a>
+  <a class="btn btn-outline-primary mb-3" href="{{ url_for('appointments.mine') }}">My appointments</a>
+  <a class="btn btn-outline-primary mb-3" href="{{ url_for('doctor.visits') }}">Visit history</a>
+{% endif %}
+{% if g.user.role == 'admin' %}
+  <a class="btn btn-primary mb-3" href="{{ url_for('admin.doctors') }}">Manage doctors</a>
+{% endif %}
+{% endblock %}

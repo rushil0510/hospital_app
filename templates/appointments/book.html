@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Book appointment{% endblock %}
+{% block content %}
+<div class="card shadow-sm mx-auto form-card"><div class="card-body p-4">
+  <h3>Book appointment</h3>
+  <p>{{ doctor.full_name }} · {{ doctor.specialization }} · Fee ₹{{ doctor.consultation_fee }}</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="form-label">Date</label>
+    <input type="date" class="form-control mb-3" id="date" name="date" min="{{ today }}" max="{{ last }}" required>
+    <label class="form-label">Available time slots</label>
+    <div id="slots" class="d-flex flex-wrap gap-2 mb-3" data-url="{{ url_for('appointments.slots', doctor_id=doctor.doctor_id) }}">
+      <span class="text-muted">Choose a date first.</span>
+    </div>
+    <label class="form-label">Reason for visit (optional)</label>
+    <input class="form-control mb-3" name="reason" maxlength="255">
+    <button class="btn btn-primary">Confirm booking</button>
+  </form>
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/booking.js') }}"></script>
+{% endblock %}

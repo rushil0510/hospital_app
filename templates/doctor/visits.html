@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Visit history{% endblock %}
+{% block content %}
+<h2>Visit history</h2>
+{% for v in visits %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h5 class="mb-1">{{ v.doctor_name }}</h5>
+  <p class="text-muted mb-1">{{ v.specialization }} · {{ v.qualification }}</p>
+  <p class="mb-1">{{ v.appointment_date.strftime('%d-%m-%Y') }} at {{ v.time }} · <strong>{{ v.status }}</strong> · {{ v.appointment_code }}</p>
+  {% if v.diagnosis %}<p class="mb-1">Diagnosis: {{ v.diagnosis }}</p>{% endif %}
+  {% if v.prescription %}<p class="mb-1">Prescription: {{ v.prescription }}</p>{% endif %}
+  {% if v.follow_up_date %}<p class="mb-0">Follow-up: {{ v.follow_up_date }}</p>{% endif %}
+</div></div>
+{% else %}
+<p class="text-muted">No past visits yet.</p>
+{% endfor %}
+{% endblock %}

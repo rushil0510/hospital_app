@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ doctor.full_name }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('patient.doctors') }}">&larr; Back to doctors</a>
+<div class="card shadow-sm mt-2"><div class="card-body p-4">
+  <h2>{{ doctor.full_name }}</h2>
+  <p class="text-primary mb-1">{{ doctor.specialization }}</p>
+  <p>{{ doctor.qualification }} · {{ doctor.experience_years }} years experience · Fee: ₹{{ doctor.consultation_fee }}</p>
+  <h5>Weekly availability</h5>
+  <ul class="list-group">
+    {% for r in rows %}
+      <li class="list-group-item d-flex justify-content-between"><span>{{ days[r.day_of_week] }}</span><span>{{ r.start }} - {{ r.end }}</span></li>
+    {% else %}
+      <li class="list-group-item text-muted">No working hours set yet.</li>
+    {% endfor %}
+  </ul>
+  {% if not g.user %}
+    <a class="btn btn-primary mt-3" href="{{ url_for('auth.login') }}">Login to book</a>
+  {% elif g.user.role == 'patient' %}
+    <a class="btn btn-primary mt-3" href="{{ url_for('appointments.book', doctor_id=doctor.doctor_id) }}">Book appointment</a>
+  {% endif %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Our doctors{% endblock %}
+{% block content %}
+<h2>Our doctors</h2>
+<form method="get" class="row g-2 my-3">
+  <div class="col-md-5"><input class="form-control" name="name" value="{{ name }}" placeholder="Search by name"></div>
+  <div class="col-md-4">
+    <select class="form-select" name="specialization">
+      <option value="">All specializations</option>
+      {% for s in specializations %}
+        <option value="{{ s }}" {% if s == specialization %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3 d-flex gap-2">
+    <button class="btn btn-primary flex-grow-1">Search</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('patient.doctors') }}">Clear</a>
+  </div>
+</form>
+<div class="row g-3">
+  {% for d in doctors %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 shadow-sm"><div class="card-body">
+        <h5>{{ d.full_name }}</h5>
+        <p class="text-primary mb-1">{{ d.specialization }}</p>
+        <p class="mb-2">{{ d.qualification }}<br>{{ d.experience_years }} years experience<br>Fee: ₹{{ d.consultation_fee }}</p>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('patient.doctor_profile', doctor_id=d.doctor_id) }}">View profile</a>
+      </div></div>
+    </div>
+  {% else %}
+    <p class="text-muted">No doctors found.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="card shadow-sm mx-auto form-card"><div class="card-body p-4">
+  <h3 class="mb-3">Patient Registration</h3>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-3">
+      <div class="col-12"><label class="form-label">Full name</label>
+        <input class="form-control" name="full_name" value="{{ form.full_name }}" maxlength="100" required></div>
+      <div class="col-md-6"><label class="form-label">Email</label>
+        <input type="email" class="form-control" name="email" value="{{ form.email }}" required></div>
+      <div class="col-md-6"><label class="form-label">Mobile number</label>
+        <input class="form-control" name="mobile" value="{{ form.mobile }}" pattern="[6-9][0-9]{9}" maxlength="10" required></div>
+      <div class="col-md-6"><label class="form-label">Date of birth</label>
+        <input type="date" class="form-control" name="date_of_birth" value="{{ form.date_of_birth }}" required></div>
+      <div class="col-md-6"><label class="form-label">Gender</label>
+        <select class="form-select" name="gender" required>
+          <option value="">Select</option>
+          {% for option in ["Male", "Female", "Other"] %}
+            <option {% if form.gender == option %}selected{% endif %}>{{ option }}</option>
+          {% endfor %}
+        </select></div>
+      <div class="col-12"><label class="form-label">Address</label>
+        <textarea class="form-control" name="address" maxlength="255" required>{{ form.address }}</textarea></div>
+      <div class="col-md-6"><label class="form-label">Password</label>
+        <input type="password" class="form-control" name="password" minlength="8" required></div>
+      <div class="col-md-6"><label class="form-label">Confirm password</label>
+        <input type="password" class="form-control" name="confirm_password" minlength="8" required></div>
+      <div class="col-12"><button class="btn btn-primary w-100">Register</button></div>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

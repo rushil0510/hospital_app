@@ -1,0 +1,4 @@
+body { background: #f5f8fc; }
+.hero { background: linear-gradient(135deg, #e3f0ff, #ffffff); }
+.form-card { max-width: 720px; }
+.login-card { max-width: 420px; }

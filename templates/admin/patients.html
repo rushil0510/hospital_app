@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin.dashboard') }}">&larr; Dashboard</a>
+<h2>Registered patients</h2>
+<form method="get" class="d-flex gap-2 my-3">
+  <input class="form-control" name="search" value="{{ search }}" placeholder="Search by name or mobile">
+  <button class="btn btn-primary">Search</button>
+</form>
+<div class="table-responsive">
+<table class="table bg-white">
+  <thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Born</th><th>Gender</th><th>Address</th><th>Appointments</th></tr></thead>
+  <tbody>
+  {% for p in patients %}
+    <tr><td>{{ p.full_name }}</td><td>{{ p.email }}</td><td>{{ p.mobile }}</td><td>{{ p.date_of_birth }}</td><td>{{ p.gender }}</td><td>{{ p.address }}</td><td>{{ p.total }}</td></tr>
+  {% else %}
+    <tr><td colspan="7" class="text-center text-muted">No patients found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

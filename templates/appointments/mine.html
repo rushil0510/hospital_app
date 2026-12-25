@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My appointments{% endblock %}
+{% block content %}
+<h2>My appointments</h2>
+{% for heading, rows in [("Upcoming", upcoming), ("History", history)] %}
+<h5 class="mt-4">{{ heading }}</h5>
+<div class="table-responsive">
+<table class="table bg-white align-middle">
+  <thead><tr><th>ID</th><th>Doctor</th><th>Date</th><th>Time</th><th>Fee</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for a in rows %}
+    <tr>
+      <td>{{ a.appointment_code }}</td>
+      <td>{{ a.doctor_name }}<div class="small text-muted">{{ a.specialization }}</div></td>
+      <td>{{ a.appointment_date.strftime('%d-%m-%Y') }}</td>
+      <td>{{ a.time }}</td>
+      <td>₹{{ a.consultation_fee }}</td>
+      <td><span class="badge bg-{{ {'Confirmed': 'primary', 'Completed': 'success', 'Cancelled': 'danger'}.get(a.status, 'secondary') }}">{{ a.status }}</span></td>
+      <td>
+        {% if a.upcoming %}
+        <form method="post" action="{{ url_for('appointments.cancel', appointment_id=a.appointment_id) }}" onsubmit="return confirm('Cancel this appointment?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger">Cancel</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="text-center text-muted">Nothing here yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endfor %}
+{% endblock %}

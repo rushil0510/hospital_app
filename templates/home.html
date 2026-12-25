@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero rounded-4 p-5 text-center mb-4">
+  <h1 class="fw-bold">Book your doctor appointment online</h1>
+  <p class="lead">Simple, quick and secure.</p>
+  {% if not g.user %}
+    <a class="btn btn-primary btn-lg m-1" href="{{ url_for('auth.register') }}">Register as patient</a>
+    <a class="btn btn-outline-primary btn-lg m-1" href="{{ url_for('auth.login') }}">Login</a>
+  {% else %}
+    <a class="btn btn-primary btn-lg" href="{{ url_for('main.dashboard') }}">Go to dashboard</a>
+  {% endif %}
+</section>
+<div class="row g-3">
+  {% for heading, text in [("Find doctors", "Search by name or specialization."),
+                           ("Book a slot", "Choose a free date and time."),
+                           ("Visit history", "See your past appointments.")] %}
+  <div class="col-md-4">
+    <div class="card h-100 shadow-sm"><div class="card-body">
+      <h5>{{ heading }}</h5><p class="mb-0">{{ text }}</p>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

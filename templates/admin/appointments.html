@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Appointments{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin.dashboard') }}">&larr; Dashboard</a>
+<h2>All appointments</h2>
+<form method="get" class="row g-2 my-3">
+  <div class="col-md-4"><select class="form-select" name="status">
+    <option value="">All statuses</option>
+    {% for s in statuses %}<option {% if s == status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select></div>
+  <div class="col-md-4"><input type="date" class="form-control" name="date" value="{{ day or '' }}"></div>
+  <div class="col-md-4 d-flex gap-2"><button class="btn btn-primary">Filter</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.appointments') }}">Clear</a></div>
+</form>
+<div class="table-responsive">
+<table class="table bg-white align-middle">
+  <thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Action / cancellation history</th></tr></thead>
+  <tbody>
+  {% for a in rows %}
+    <tr>
+      <td>{{ a.appointment_code }}</td><td>{{ a.patient_name }}</td><td>{{ a.doctor_name }}</td>
+      <td>{{ a.appointment_date.strftime('%d-%m-%Y') }}</td><td>{{ a.time }}</td><td>{{ a.status }}</td>
+      <td>
+        {% if a.can_cancel %}
+          <form method="post" class="d-flex gap-1" action="{{ url_for('admin.cancel_appointment', appointment_id=a.appointment_id) }}" onsubmit="return confirm('Cancel this appointment?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input class="form-control form-control-sm" name="reason" maxlength="255" placeholder="Reason">
+            <button class="btn btn-sm btn-outline-danger">Cancel</button>
+          </form>
+        {% elif a.status == 'Cancelled' %}
+          <span class="small text-muted">{{ a.cancel_reason }} ({{ a.cancelled_at }})</span>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="text-center text-muted">No appointments found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

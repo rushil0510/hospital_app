@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h2>Admin Dashboard</h2>
+<div class="d-flex flex-wrap gap-2 my-3">
+  <a class="btn btn-primary" href="{{ url_for('admin.doctors') }}">Manage doctors</a>
+  <a class="btn btn-outline-primary" href="{{ url_for('admin.patients') }}">Patients</a>
+  <a class="btn btn-outline-primary" href="{{ url_for('admin.appointments') }}">Appointments</a>
+</div>
+<div class="row g-3 mb-4">
+  {% for label, value in summary.items() %}
+    <div class="col-6 col-md">
+      <div class="card h-100 shadow-sm text-center"><div class="card-body">
+        <div class="display-6 fw-bold text-primary">{{ value }}</div><div class="small text-muted">{{ label }}</div>
+      </div></div>
+    </div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-8"><div class="card shadow-sm"><div class="card-body"><h5>Daily appointments</h5><canvas id="daily"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card shadow-sm"><div class="card-body"><h5>By status</h5><canvas id="status"></canvas></div></div></div>
+  <div class="col-12"><div class="card shadow-sm"><div class="card-body"><h5>Monthly appointments</h5><canvas id="monthly" height="80"></canvas></div></div></div>
+</div>
+<h5 class="mt-4">Doctor-wise report</h5>
+<div class="table-responsive">
+<table class="table bg-white">
+  <thead><tr><th>Doctor</th><th>Specialization</th><th>Total</th><th>Completed</th><th>Cancelled</th><th>No-Show</th><th>Revenue</th></tr></thead>
+  <tbody>
+  {% for r in report %}
+    <tr><td>{{ r.full_name }}</td><td>{{ r.specialization }}</td><td>{{ r.total }}</td><td>{{ r.completed }}</td><td>{{ r.cancelled }}</td><td>{{ r.no_show }}</td><td>₹{{ r.revenue }}</td></tr>
+  {% else %}
+    <tr><td colspan="7" class="text-center text-muted">No doctors yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script id="chart-data" type="application/json">{{ charts|tojson }}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}
